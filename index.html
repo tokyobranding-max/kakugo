@@ -155,11 +155,6 @@
       <label>肩書（改行で複数行）</label>
       <textarea id="inpTitle" placeholder="@ひとりCBO&#10;『原体験ドリブン』（光文社）&#10;@chikagoo"></textarea>
       <p class="hint">Xの @ユーザー名 もここに入れると画像に表示されます。</p>
-
-      <label>𝕏 の投稿テキスト</label>
-      <textarea id="inpPost">本日、参加します。
-
-#日本製の覚悟展</textarea>
     </section>
 
     <section class="panel">
@@ -178,12 +173,7 @@
     <div class="canvas-frame"><canvas id="cv" width="1600" height="640"></canvas></div>
     <div class="actions">
       <button class="btn-dl" id="btnDL">⬇ 画像を保存（PNG）</button>
-      <button class="btn-share" id="btnShare">📤 シェア</button>
-      <button class="btn-x" id="btnX">𝕏 で投稿</button>
     </div>
-    <p class="note">
-      「𝕏 で投稿」：スマホでは画像＋テキスト付きでそのまま共有シートが開きます。PCでは画像を自動コピーして投稿画面を開くので、⌘V / Ctrl+V で貼り付けるだけです（ハッシュタグ #日本製の覚悟展 入り）。
-    </p>
   </div>
 </main>
 
@@ -329,40 +319,6 @@ document.getElementById('btnDL').addEventListener('click',async()=>{
   toast('画像を保存しました');
 });
 
-const postText=()=>document.getElementById('inpPost').value || '本日、参加します。\n\n#日本製の覚悟展';
-
-document.getElementById('btnShare').addEventListener('click',async()=>{
-  const b=await toBlob();
-  const f=new File([b],'sanka-banner.png',{type:'image/png'});
-  if(navigator.canShare && navigator.canShare({files:[f]})){
-    try{ await navigator.share({files:[f], text:postText()}); }catch(e){}
-  }else{
-    toast('この環境は画像シェア非対応です。保存して添付してください');
-  }
-});
-
-document.getElementById('btnX').addEventListener('click',async()=>{
-  const b=await toBlob();
-  const f=new File([b],'sanka-banner.png',{type:'image/png'});
-
-  // ① スマホ等：画像＋テキストをそのまま共有（Xアプリを選べば画像付きで投稿できる）
-  if(navigator.canShare && navigator.canShare({files:[f]})){
-    try{ await navigator.share({files:[f], text:postText()}); return; }catch(e){ if(e.name==='AbortError') return; }
-  }
-
-  // ② PC：画像をクリップボードにコピーしてから投稿画面を開く → 貼り付けるだけ
-  let copied=false;
-  try{
-    if(navigator.clipboard && window.ClipboardItem){
-      await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
-      copied=true;
-    }
-  }catch(e){}
-
-  window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(postText()),'_blank');
-  if(copied) toast('画像をコピーしました。投稿画面で ⌘V / Ctrl+V で貼り付けてください');
-  else       toast('保存した画像を投稿に添付してください');
-});
 
 /* フォント読み込み後に再描画 */
 document.fonts.ready.then(render);
